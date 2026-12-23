@@ -1,0 +1,12 @@
+{
+	"InstallScripts" : 
+	[
+		"C:/Users/iblag/mp2-lab3-translator/build/cmake_install.cmake",
+		"C:/Users/iblag/mp2-lab3-translator/build/gtest/googletest-1.18.0/cmake_install.cmake",
+		"C:/Users/iblag/mp2-lab3-translator/build/gtest/googletest-1.18.0/googletest/cmake_install.cmake",
+		"C:/Users/iblag/mp2-lab3-translator/build/src/cmake_install.cmake",
+		"C:/Users/iblag/mp2-lab3-translator/build/samples/cmake_install.cmake",
+		"C:/Users/iblag/mp2-lab3-translator/build/test/cmake_install.cmake"
+	],
+	"Parallel" : false
+}

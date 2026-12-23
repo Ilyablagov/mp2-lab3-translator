@@ -1,0 +1,15 @@
+C:/Users/iblag/mp2-lab3-translator/build/CMakeFiles/INSTALL.dir
+C:/Users/iblag/mp2-lab3-translator/build/CMakeFiles/ALL_BUILD.dir
+C:/Users/iblag/mp2-lab3-translator/build/CMakeFiles/ZERO_CHECK.dir
+C:/Users/iblag/mp2-lab3-translator/build/gtest/googletest-1.18.0/CMakeFiles/INSTALL.dir
+C:/Users/iblag/mp2-lab3-translator/build/gtest/googletest-1.18.0/CMakeFiles/ALL_BUILD.dir
+C:/Users/iblag/mp2-lab3-translator/build/gtest/googletest-1.18.0/googletest/CMakeFiles/gtest.dir
+C:/Users/iblag/mp2-lab3-translator/build/gtest/googletest-1.18.0/googletest/CMakeFiles/gtest_main.dir
+C:/Users/iblag/mp2-lab3-translator/build/gtest/googletest-1.18.0/googletest/CMakeFiles/INSTALL.dir
+C:/Users/iblag/mp2-lab3-translator/build/gtest/googletest-1.18.0/googletest/CMakeFiles/ALL_BUILD.dir
+C:/Users/iblag/mp2-lab3-translator/build/src/CMakeFiles/translator.dir
+C:/Users/iblag/mp2-lab3-translator/build/src/CMakeFiles/INSTALL.dir
+C:/Users/iblag/mp2-lab3-translator/build/samples/CMakeFiles/sample_prime_numbers.dir
+C:/Users/iblag/mp2-lab3-translator/build/samples/CMakeFiles/INSTALL.dir
+C:/Users/iblag/mp2-lab3-translator/build/test/CMakeFiles/test_translator.dir
+C:/Users/iblag/mp2-lab3-translator/build/test/CMakeFiles/INSTALL.dir
