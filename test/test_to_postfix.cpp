@@ -9,6 +9,10 @@ TEST(translator, can_form_expression) {
 TEST(translator, can_form_expression_with_brackets) {
 	EXPECT_NO_THROW(TArithmeticExpression expr("(a+b)"));
 }
+TEST(translator, can_get_infix) {
+	TArithmeticExpression exp("a+b");
+	EXPECT_EQ("a+b", exp.GetInfix());
+}
 TEST(translator, can_translate_simple_expression_to_postfix)
 {
 	TArithmeticExpression exp ("a+b");
