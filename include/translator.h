@@ -14,31 +14,60 @@
 #include <cctype>
 using namespace std;
 
-enum class LexType 
+/*enum class LexType
 { 
 	UNKNOWN, 
 	OPERAND, 
 	OPERATOR, 
 	OPEN_BRACKET, 
 	CLOSE_BRACKET 
-};
+};*/
 
 class TArithmeticExpression {
 	string infix;
 	string postfix;
-	vector<char> lexems;
-	vector<char> postfixlexems;
-	map<char, int> priority;
-	map<char, double> operands;
+	vector<string> lexems;
+	vector<string> postfixlexems;
+	map<char, int> priority = { {'+', 1}, {'-', 1}, {'*', 2}, {'/', 2} };;
+	map<string, double> operands;
 
+	bool is_operator(const string& s) const{
+		return (s == "+" || s == "-" || s == "*" || s == "/");
+	}
+	bool is_const(const string& s) const {
+		return isdigit(static_cast<unsigned char>(s[0]));
+	}
 public:
 	void Parse() {
-		for (char c : infix)
-			this->lexems.push_back(c);
+		for (size_t i = 0; i < infix.size(); i++) {
+			char c = infix[i];
+			if (isspace(static_cast<unsigned char>(c)))
+				continue;
+			if (isdigit(static_cast<unsigned char>(c))) {
+				string num;
+				bool point_flag = false;
+				while (i < infix.size() && (isdigit(static_cast<unsigned char>(infix[i])) || infix[i] == '.')) {
+					if (infix[i] == '.') {
+						if (point_flag == true)
+							throw invalid_argument("Error: to many points in the number");
+						point_flag = true;
+					}
+					num += infix[i];
+					i++;
+				}
+				i--;
+				if (num.back() == '.')
+					throw invalid_argument("Error: a number ends with point");
+				lexems.push_back(num);
+			}
+			else {
+				lexems.push_back(string(1, c));
+			}
+		}
 	}
 	void ToPostfix() {
-		Parse();
-		stack<char> st;		//TDynamickStack<char> st;
+		/*Parse();
+		stack<char> st;		//TDynamicStack<char> st;
 		char StackElem;
 		for (char elem : this->lexems) {
 			switch (elem) {
@@ -76,10 +105,47 @@ public:
 			StackElem = st.top(); //st.Pop(); 
 			st.pop();
 			this->postfix += StackElem;
+		}*/
+		stack<string> st;		//TDynamicStack<char> st;
+		for (const string lexem : this->lexems) {
+			if (lexem == "(") {
+				st.push(lexem); //st.Push(elem);
+			}
+			else if (lexem == ")") {
+				while (!st.empty() && st.top() != "(") {
+					this->postfixlexems.push_back(st.top());
+					st.pop();
+				}
+				if (st.empty())
+					throw invalid_argument("Error: unopened bracket present");
+				st.pop();
+			}
+			else if (is_operator(lexem)) {
+				while (!st.empty() && st.top() != "(" && priority.at(st.top()[0]) >= priority.at(lexem[0])) {
+					this->postfixlexems.push_back(st.top());
+					st.pop();
+				}
+				st.push(lexem);
+			}
+			else {
+				this->postfixlexems.push_back(lexem);
+				if (!is_const(lexem))
+					operands[lexem] = 0.0;
+			}
+		}
+		while (!st.empty()) {
+			if (st.top() == "(")
+				throw invalid_argument("Error: unclosed bracket present");
+			this->postfixlexems.push_back(st.top());
+			st.pop();
+		}
+		for (size_t i = 0; i < postfixlexems.size(); ++i) {
+			if (i > 0) postfix += ' ';
+			this->postfix += postfixlexems[i]; //Поскольку лексемы теперь не односимвольные, выражения типа 1-11 и 11-1 в обратной польской форме могут выглядеть одинаково. Поэтому в обратную польскую форму добавляется вывод через пробел
 		}
 	}
-	TArithmeticExpression(string infix) :infix(infix) {
-		this->priority = { {'+', 1}, {'-', 1}, {'*', 2}, {'/', 2} };
+	TArithmeticExpression(const string& infix) : infix(infix) {
+		Parse();
 		ToPostfix();
 	}
 	string GetInfix() const {
@@ -88,59 +154,51 @@ public:
 	string GetPostfix() const {
 		return this->postfix;
 	}
-	vector<char> GetOperands() const {
-		vector<char> op;
+	vector<string> GetOperands() const {
+		vector<string> op;
 		for (const auto& elem : this->operands)
 			op.push_back(elem.first);
 		return op;
 	}
-	double Calculate(const map<char, double>& values) {
-		for (auto& val : values) {
-			try {
-				this->operands.at(val.first) = val.second;
-			}
-			catch (out_of_range &e) { }
+	double Calculate(const map<string, double>& values) {
+		for (const auto& val : values) {
+			if (operands.find(val.first) == operands.end())
+				throw invalid_argument("Неизвестный операнд: " + val.first);
+			operands[val.first] = val.second;
 		}
 		stack<double> st; //TDynamicStack<double> st;
-		double leftOperand, rightOperand;
-		for (char lexem : this->postfix) {
-			switch (lexem) {
-			case '+':
-				rightOperand = st.top(); //st.Pop();
+		for (string& lexem : this->postfixlexems) {
+			if (is_const(lexem)) {
+				st.push(stod(lexem));
+			}
+			else if (is_operator(lexem)) {
+				double rightOperand = st.top();
 				st.pop();
-				leftOperand = st.top(); //st.Pop();
+				double leftOperand = st.top();
 				st.pop();
-				st.push(leftOperand + rightOperand); //st.Push(leftOperand + rightOperand);
-				break;
-			case '-':
-				rightOperand = st.top(); //st.Pop();
-				st.pop();
-				leftOperand = st.top(); //st.Pop();
-				st.pop();
-				st.push(leftOperand - rightOperand); //st.Push(leftOperand - rightOperand);
-				break;
-			case '*':
-				rightOperand = st.top(); //st.Pop();
-				st.pop();
-				leftOperand = st.top(); //st.Pop();
-				st.pop();
-				st.push(leftOperand * rightOperand); //st.Push(leftOperand * rightOperand);
-				break;
-			case '/':
-				rightOperand = st.top(); //st.Pop();
-				st.pop();
-				leftOperand = st.top(); //st.Pop();
-				st.pop();
-				if (rightOperand == 0)
-					throw "An attempt to divide by zero!";
-				st.push(leftOperand / rightOperand); //st.Push(leftOperand / rightOperand);
-				break;
-			default:
-				st.push(this->operands[lexem]); //st.Push(operands[lexem]);
+				switch (lexem[0]) {
+				case '+':
+					st.push(leftOperand + rightOperand);
+					break; //st.Push(leftOperand + rightOperand);
+				case '-':
+					st.push(leftOperand - rightOperand); //st.Push(leftOperand - rightOperand);
+					break;
+				case '*':
+					st.push(leftOperand * rightOperand); //st.Push(leftOperand * rightOperand);
+					break;
+				case '/':
+					if (rightOperand == 0)
+						throw invalid_argument("An attempt to divide by zero!");
+					st.push(leftOperand / rightOperand); //st.Push(leftOperand / rightOperand);
+					break;
+				}
+			}
+			else {
+				st.push(this->operands.at(lexem));   // переменная — из словаря значений
 			}
 		}
 		if (st.size() != 1) {
-			throw "Incorrect expression";
+			throw invalid_argument("Incorrect expression");
 		}
 		return st.top(); //st.Pop();
 	}
