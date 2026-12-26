@@ -14,14 +14,14 @@
 #include <cctype>
 using namespace std;
 
-/*enum class LexType
+enum class LexemType
 { 
 	UNKNOWN, 
 	OPERAND, 
 	OPERATOR, 
 	OPEN_BRACKET, 
 	CLOSE_BRACKET 
-};*/
+};
 
 class TArithmeticExpression {
 	string infix;
@@ -30,6 +30,7 @@ class TArithmeticExpression {
 	vector<string> postfixlexems;
 	map<char, int> priority = { {'+', 1}, {'-', 1}, {'*', 2}, {'/', 2} };;
 	map<string, double> operands;
+	vector<LexemType> lexem_types;
 
 	bool is_operator(const string& s) const{
 		return (s == "+" || s == "-" || s == "*" || s == "/");
@@ -37,7 +38,76 @@ class TArithmeticExpression {
 	bool is_const(const string& s) const {
 		return isdigit(static_cast<unsigned char>(s[0]));
 	}
+	bool is_open_bracket(const string& s) const { 
+		return s == "(";
+	}
+	bool is_closed_bracket(const string& s) const { 
+		return s == ")";
+	}
 public:
+	LexemType get_lexem_type(const string& lexem) const {
+		if (lexem == "(")
+			return LexemType::OPEN_BRACKET;
+		if (lexem == ")")
+			return LexemType::CLOSE_BRACKET;
+		if (is_operator(lexem))
+			return LexemType::OPERATOR;
+		return LexemType::OPERAND; // переменная или числовая константа
+	}
+	/*void LexicalAnalysis() {
+		this->lexem_types.reserve(this->lexems.size());
+		for (const string& lexem : lexems)
+			this->lexem_types.push_back(get_lexem_type(lexem));
+	}
+	void SyntaxisAnalysis() const {
+		if (lexem_types.empty())
+			throw invalid_argument("Error: empty expression");
+
+		int brackets_balance = 0;
+		LexemType prev = LexemType::UNKNOWN;
+
+		for (LexemType curlexem : lexem_types) {
+			switch (curlexem) {
+			case LexemType::OPEN_BRACKET:
+				++brackets_balance;
+				// операнд или ')' перед '(' — пропущен оператор: a(b), (a+b)(c)
+				if (prev == LexemType::OPERAND || prev == LexemType::CLOSE_BRACKET)
+					throw invalid_argument("Error: missing operator before '('");
+				break;
+
+			case LexemType::CLOSE_BRACKET:
+				--brackets_balance;
+				if (brackets_balance < 0)
+					throw invalid_argument("Error: unopened bracket");
+				// '(' или оператор перед ')' — пустые или незавершённые скобки: (), (a+)
+				if (prev == LexemType::OPERAND || prev == LexemType::OPEN_BRACKET)
+					throw invalid_argument("Error: empty brackets or operator without operand");
+				break;
+
+			case LexemType::OPERATOR:
+				// начало строки, другой оператор или '(' — нет левого операнда: +a, a++b, (+)
+				if (prev == LexemType::UNKNOWN || prev == LexemType::OPERAND ||	prev == LexemType::OPEN_BRACKET)
+					throw invalid_argument("Error: operator without left operand");
+				break;
+
+			case LexemType::OPERAND:
+				// два операнда подряд или операнд сразу после ')': ab, (a+b)c
+				if (prev == LexemType::OPERAND || prev == LexemType::CLOSE_BRACKET)
+					throw invalid_argument("Error: missing operator between operands");
+				break;
+
+			default:
+				break;
+			}
+			prev = curlexem;
+		}
+
+		if (brackets_balance != 0)
+			throw invalid_argument("Error: unclosed bracket");
+		// выражение обязано завершаться операндом или ')': висячий "a+" недопустим
+		if (prev != LexemType::OPERAND && prev != LexemType::CLOSE_BRACKET)
+			throw invalid_argument("Error: expression ends with operator");
+	}*/
 	void Parse() {
 		for (size_t i = 0; i < infix.size(); i++) {
 			char c = infix[i];
@@ -60,52 +130,18 @@ public:
 					throw invalid_argument("Error: a number ends with point");
 				lexems.push_back(num);
 			}
-			else {
+			else if (isalpha(static_cast<unsigned char>(c)) || c == '_') {
 				lexems.push_back(string(1, c));
+			}
+			else if (is_operator(string(1, c)) || c == '(' || c == ')') {
+				lexems.push_back(string(1, c));
+			}
+			else {
+				throw invalid_argument(string("Error: invalid character '") + c + "'");
 			}
 		}
 	}
 	void ToPostfix() {
-		/*Parse();
-		stack<char> st;		//TDynamicStack<char> st;
-		char StackElem;
-		for (char elem : this->lexems) {
-			switch (elem) {
-			case '(':
-				st.push(elem); //st.Push(elem);
-				break;
-			case ')':
-				StackElem = st.top(); //st.Pop(elem)
-				st.pop();
-				while (StackElem != '(') {
-					this->postfix += StackElem;
-					StackElem = st.top(); //st.Pop();
-					st.pop();
-				}
-				break;
-			case '+': case '-': case '*': case '/':
-				while (!st.empty()) { // !st.IsEmpty()
-					StackElem = st.top(); //st.Pop();
-					st.pop();
-					if (this->priority[elem] <= this->priority[StackElem])
-						this->postfix += StackElem;
-					else {
-						st.push(StackElem); //st.Push(StackElem);
-						break;
-					}
-				}
-				st.push(elem); //st.Push(elem);
-				break;
-			default:
-				this->operands.insert({ elem, 0.0 });
-				this->postfix += elem;
-			}
-		}
-		while (!st.empty()) { //!st.isEmpty()
-			StackElem = st.top(); //st.Pop(); 
-			st.pop();
-			this->postfix += StackElem;
-		}*/
 		stack<string> st;		//TDynamicStack<char> st;
 		for (const string lexem : this->lexems) {
 			if (lexem == "(") {
@@ -146,6 +182,8 @@ public:
 	}
 	TArithmeticExpression(const string& infix) : infix(infix) {
 		Parse();
+//		LexicalAnalysis();
+//		SyntaxisAnalysis();
 		ToPostfix();
 	}
 	string GetInfix() const {

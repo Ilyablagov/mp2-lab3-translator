@@ -16,6 +16,18 @@ TEST(translator, cant_form_expression_with_unclosed_brackets) {
 TEST(translator, cant_form_expression_with_unopened_brackets) {
 	EXPECT_ANY_THROW(TArithmeticExpression expr("a+b)"));
 }
+TEST(translator, cant_form_expression_with_service_symbol_as_variable) {
+	EXPECT_ANY_THROW(TArithmeticExpression expr(".+a"));
+}
+TEST(translator, cant_form_expression_of_service_symbols) {
+	EXPECT_ANY_THROW(TArithmeticExpression expr("!+="));
+}
+/*TEST(translator, cant_form_expression_with_digit_variable) {
+	EXPECT_ANY_THROW(TArithmeticExpression expr("1a+b"));
+}*/
+TEST(translator, cant_form_expression_with_equality_sign) {
+	EXPECT_ANY_THROW(TArithmeticExpression expr("a=b"));
+}
 TEST(translator, can_get_infix) {
 	TArithmeticExpression exp("a+b");
 	EXPECT_EQ("a+b", exp.GetInfix());

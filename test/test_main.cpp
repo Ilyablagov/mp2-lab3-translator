@@ -12,6 +12,7 @@ int main(int argc, char** argv) {
 			cout << "Input expression :";
 			cin >> exprStr;
 			TArithmeticExpression expr(exprStr);
+			cout << expr.GetPostfix() << endl;
 			vector<string> operands = expr.GetOperands();
 			map<string, double> values;
 			double val;

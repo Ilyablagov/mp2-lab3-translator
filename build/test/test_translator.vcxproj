@@ -422,6 +422,7 @@ if %errorlevel% neq 0 goto :VCEnd</Command>
   <ItemGroup>
     <ClCompile Include="..\..\test\test_calculate.cpp" />
     <ClCompile Include="..\..\test\test_get_operands.cpp" />
+    <ClCompile Include="..\..\test\test_syntaxis_and_lexical_analysers.cpp" />
     <ClCompile Include="C:\Users\iblag\mp2-lab3-translator\test\test_main.cpp" />
     <ClCompile Include="..\..\test\test_to_postfix.cpp" />
   </ItemGroup>

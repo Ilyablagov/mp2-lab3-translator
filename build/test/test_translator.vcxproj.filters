@@ -13,6 +13,9 @@
     <ClCompile Include="..\..\test\test_get_operands.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\test\test_syntaxis_and_lexical_analysers.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <CustomBuild Include="C:\Users\iblag\mp2-lab3-translator\test\CMakeLists.txt" />
