@@ -52,9 +52,9 @@ public:
 			return LexemType::CLOSE_BRACKET;
 		if (is_operator(lexem))
 			return LexemType::OPERATOR;
-		return LexemType::OPERAND; // переменна€ или числова€ константа
+		return LexemType::OPERAND;
 	}
-	/*void LexicalAnalysis() {
+	void LexicalAnalysis() {
 		this->lexem_types.reserve(this->lexems.size());
 		for (const string& lexem : lexems)
 			this->lexem_types.push_back(get_lexem_type(lexem));
@@ -70,7 +70,6 @@ public:
 			switch (curlexem) {
 			case LexemType::OPEN_BRACKET:
 				++brackets_balance;
-				// операнд или ')' перед '(' Ч пропущен оператор: a(b), (a+b)(c)
 				if (prev == LexemType::OPERAND || prev == LexemType::CLOSE_BRACKET)
 					throw invalid_argument("Error: missing operator before '('");
 				break;
@@ -79,19 +78,16 @@ public:
 				--brackets_balance;
 				if (brackets_balance < 0)
 					throw invalid_argument("Error: unopened bracket");
-				// '(' или оператор перед ')' Ч пустые или незавершЄнные скобки: (), (a+)
-				if (prev == LexemType::OPERAND || prev == LexemType::OPEN_BRACKET)
+				if (prev == LexemType::OPERATOR || prev == LexemType::OPEN_BRACKET)
 					throw invalid_argument("Error: empty brackets or operator without operand");
 				break;
 
 			case LexemType::OPERATOR:
-				// начало строки, другой оператор или '(' Ч нет левого операнда: +a, a++b, (+)
-				if (prev == LexemType::UNKNOWN || prev == LexemType::OPERAND ||	prev == LexemType::OPEN_BRACKET)
+				if (prev == LexemType::UNKNOWN || prev == LexemType::OPERATOR ||	prev == LexemType::OPEN_BRACKET)
 					throw invalid_argument("Error: operator without left operand");
 				break;
 
 			case LexemType::OPERAND:
-				// два операнда подр€д или операнд сразу после ')': ab, (a+b)c
 				if (prev == LexemType::OPERAND || prev == LexemType::CLOSE_BRACKET)
 					throw invalid_argument("Error: missing operator between operands");
 				break;
@@ -104,10 +100,9 @@ public:
 
 		if (brackets_balance != 0)
 			throw invalid_argument("Error: unclosed bracket");
-		// выражение об€зано завершатьс€ операндом или ')': вис€чий "a+" недопустим
 		if (prev != LexemType::OPERAND && prev != LexemType::CLOSE_BRACKET)
 			throw invalid_argument("Error: expression ends with operator");
-	}*/
+	}
 	void Parse() {
 		for (size_t i = 0; i < infix.size(); i++) {
 			char c = infix[i];
@@ -153,7 +148,7 @@ public:
 					st.pop();
 				}
 				if (st.empty())
-					throw invalid_argument("Error: unopened bracket present");
+					throw invalid_argument("Error: unopened brackets present");
 				st.pop();
 			}
 			else if (is_operator(lexem)) {
@@ -171,7 +166,7 @@ public:
 		}
 		while (!st.empty()) {
 			if (st.top() == "(")
-				throw invalid_argument("Error: unclosed bracket present");
+				throw invalid_argument("Error: unclosed brackets present");
 			this->postfixlexems.push_back(st.top());
 			st.pop();
 		}
@@ -182,8 +177,8 @@ public:
 	}
 	TArithmeticExpression(const string& infix) : infix(infix) {
 		Parse();
-//		LexicalAnalysis();
-//		SyntaxisAnalysis();
+		LexicalAnalysis();
+		SyntaxisAnalysis();
 		ToPostfix();
 	}
 	string GetInfix() const {
@@ -240,111 +235,6 @@ public:
 		}
 		return st.top(); //st.Pop();
 	}
-	/*bool IsOperator(const std::string& s) const {
-		return s == "+" || s == "-" || s == "*" || s == "/";
-	}
-	bool IsOpenBracket(const std::string& s) const { return s == "("; }
-	bool IsCloseBracket(const std::string& s) const { return s == ")"; }
-
-	LexType GetType(const std::string& s) const {
-		if (IsOperator(s))     return LexType::OPERATOR;
-		if (IsOpenBracket(s))  return LexType::OPEN_BRACKET;
-		if (IsCloseBracket(s)) return LexType::CLOSE_BRACKET;
-		return LexType::OPERAND;
-	}
-
-	// ---------- Ћексический анализ ----------
-	// —трока -> последовательность лексем. √руппирует числа и идентификаторы,
-	// отбрасывает пробелы, бросает исключение на недопустимом символе.
-	void LexicalAnalyser() {
-		size_t i = 0;
-		while (i < infix.size()) {
-			char c = infix[i];
-			if (isspace(static_cast<unsigned char>(c))) { ++i; continue; }
-
-			if (IsOperator(std::string(1, c)) || c == '(' || c == ')') {
-				lexems.push_back(std::string(1, c));
-				++i;
-				continue;
-			}
-			if (isalpha(static_cast<unsigned char>(c))) {
-				std::string token;
-				while (i < infix.size() &&
-					(isalnum(static_cast<unsigned char>(infix[i])) || infix[i] == '_')) {
-					token += infix[i]; ++i;
-				}
-				lexems.push_back(token);
-				continue;
-			}
-			if (isdigit(static_cast<unsigned char>(c))) {
-				std::string token;
-				bool hasPoint = false;
-				while (i < infix.size() && (isdigit(static_cast<unsigned char>(infix[i])) || infix[i] == '.')) {
-					if (infix[i] == '.') {
-						if (hasPoint)
-							throw std::invalid_argument("Ћишн€€ точка в числе: " + token);
-						hasPoint = true;
-					}
-					token += infix[i]; ++i;
-				}
-				if (token.back() == '.')
-					throw std::invalid_argument("Ќекорректное число: " + token);
-				lexems.push_back(token);
-				continue;
-			}
-			throw std::invalid_argument(std::string("Ќедопустимый символ: ") + c);
-		}
-	}
-
-	// ---------- —интаксический анализ ----------
-	// ѕровер€ет допустимость пор€дка лексем и баланс скобок по конечному автомату:
-	// кажда€ пара Ђпредыдущий тип -> текущий типї либо разрешена, либо Ч ошибка.
-	void SyntaxisAnalysis() const {
-		if (lexems.empty())
-			throw std::invalid_argument("ѕустое выражение");
-
-		int balance = 0;
-		LexType prev = LexType::UNKNOWN;
-
-		for (const auto& lex : lexems) {
-			LexType cur = GetType(lex);
-			switch (cur) {
-			case LexType::OPEN_BRACKET:
-				++balance;
-				// операнд или ')' перед '(' Ч пропущен оператор: a(b), (a)b...
-				if (prev == LexType::OPERAND || prev == LexType::CLOSE_BRACKET)
-					throw std::invalid_argument("ѕропущен оператор перед '('");
-				break;
-			case LexType::CLOSE_BRACKET:
-				--balance;
-				if (balance < 0)
-					throw std::invalid_argument("Ћишн€€ закрывающа€ скобка");
-				// '(' или оператор перед ')' Ч пустые скобки, вис€чий оператор: (), (a+)
-				if (prev == LexType::OPERATOR || prev == LexType::OPEN_BRACKET)
-					throw std::invalid_argument("ѕустые скобки или оператор без операнда");
-				break;
-			case LexType::OPERATOR:
-				// начало строки, другой оператор или '(' Ч нет левого операнда: +a, a++b, (+
-				if (prev == LexType::UNKNOWN || prev == LexType::OPERATOR ||
-					prev == LexType::OPEN_BRACKET)
-					throw std::invalid_argument("ќператор без левого операнда");
-				break;
-			case LexType::OPERAND:
-				// два операнда подр€д или операнд сразу после ')': ab, (a+b)c
-				if (prev == LexType::OPERAND || prev == LexType::CLOSE_BRACKET)
-					throw std::invalid_argument("ѕропущен оператор между операндами");
-				break;
-			default:
-				break;
-			}
-			prev = cur;
-		}
-		if (balance != 0)
-			throw std::invalid_argument("Ќезакрыта€ скобка");
-		if (prev != LexType::OPERAND && prev != LexType::CLOSE_BRACKET)
-			throw std::invalid_argument("¬ыражение не завершаетс€ операндом");
-	}*/
-
 };
 
 #endif
